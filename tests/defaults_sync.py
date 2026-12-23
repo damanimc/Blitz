@@ -189,6 +189,13 @@ def main() -> int:
 
     # 6. Automatic UFM TensorRT cache discovery check
     sys.path.insert(0, str(ROOT / "src" / "reconstruction"))
+    import types
+    for _mod in ("cv2", "numpy"):
+        if _mod not in sys.modules:
+            try:
+                __import__(_mod)
+            except ImportError:
+                sys.modules[_mod] = types.ModuleType(_mod)
     import dense as dense_mod
 
     with tempfile.TemporaryDirectory() as tmp:
