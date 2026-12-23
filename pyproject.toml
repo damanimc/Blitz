@@ -1,0 +1,11 @@
+# Blitz is a C++/CUDA desktop application and CLI built with CMake (see README.md).
+# Python is only used for the reconstruction and background-removal helper scripts.
+# Install reconstruction dependencies with:
+#   pip install -r requirements-reconstruction.txt
+#
+# This file intentionally does not define a setuptools Python package.
+[project]
+name = "blitz-4dgs"
+version = "0.1.0"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-only" }

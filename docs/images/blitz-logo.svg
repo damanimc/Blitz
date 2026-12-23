@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Blitz</title>
+  <defs>
+    <radialGradient id="spectrum" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+                    gradientTransform="translate(11 42) rotate(15) scale(115 58)">
+      <stop stop-color="#dc4ce9"/>
+      <stop offset=".19" stop-color="#bd49f3"/>
+      <stop offset=".34" stop-color="#9147ef"/>
+      <stop offset=".48" stop-color="#7358ed"/>
+      <stop offset=".59" stop-color="#6588e5"/>
+      <stop offset=".70" stop-color="#40c2c2"/>
+      <stop offset=".80" stop-color="#46d99a"/>
+      <stop offset=".91" stop-color="#89e76e"/>
+      <stop offset="1" stop-color="#bcea63"/>
+    </radialGradient>
+  </defs>
+  <rect x="1" y="1" width="126" height="126" rx="29" fill="#121117" stroke="#323039"/>
+  <path fill="none" stroke="#c5b8d6" stroke-opacity=".065" d="M16 8v112 M32 2v124 M48 2v124 M64 2v124 M80 2v124 M96 2v124 M112 8v112 M8 16h112 M2 32h124 M2 48h124 M2 64h124 M2 80h124 M2 96h124 M8 112h112"/>
+  <g transform="rotate(-40 64 64)">
+    <ellipse cx="64" cy="64" rx="55" ry="25" fill="url(#spectrum)"/>
+  </g>
+</svg>

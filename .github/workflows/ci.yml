@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Repository privacy check
+        run: python tests/repository_privacy.py
+
+      - name: Python syntax check
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path src,tools,tests -Filter "*.py" -Recurse |
+            Where-Object { $_.FullName -notmatch "__pycache__" }
+          python -m py_compile @($files.FullName)
+
+      - name: Model downloader CLI check
+        run: python tools/download_models.py --list
+
+      - name: Defaults sync check
+        run: python tests/defaults_sync.py

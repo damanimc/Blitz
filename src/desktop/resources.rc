@@ -1,0 +1,5 @@
+#include <windows.h>
+#include "resource_ids.h"
+IDI_BLITZ ICON "assets/blitz.ico"
+101 RCDATA "assets/Inter-Regular.ttf"
+102 RCDATA "assets/Inter-Semibold.ttf"

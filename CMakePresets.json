@@ -1,0 +1,16 @@
+{
+  "version": 5,
+  "configurePresets": [
+    {
+      "name": "windows-cuda",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-cuda",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CUDA_ARCHITECTURES": "75;86;89;120"
+      }
+    }
+  ],
+  "buildPresets": [{"name": "windows-cuda", "configurePreset": "windows-cuda"}],
+  "testPresets": [{"name": "windows-cuda", "configurePreset": "windows-cuda", "output": {"outputOnFailure": true}}]
+}

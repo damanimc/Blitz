@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  windows-cuda:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install CUDA Toolkit 12.8
+        uses: Jimver/cuda-toolkit@v0.2.23
+        with:
+          cuda: "12.8.0"
+          sub-packages: '["nvcc", "cudart", "cublas", "cusolver", "curand", "cufft"]'
+
+      - name: Setup MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Download ONNX Runtime GPU CUDA 12 C++ SDK
+        shell: pwsh
+        run: |
+          $ortDir = "${{ runner.temp }}/onnxruntime"
+          New-Item -ItemType Directory -Force -Path $ortDir | Out-Null
+          $zip = "$ortDir/ort.zip"
+          Invoke-WebRequest -Uri "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-gpu_cuda12-1.32.0.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $ortDir -Force
+          $sdk = (Get-ChildItem $ortDir -Directory -Filter "onnxruntime-*")[0].FullName
+          "BLITZ_ONNXRUNTIME_DIR=$sdk" >> $env:GITHUB_ENV
+
+      - name: Configure
+        run: cmake --preset windows-cuda -DBLITZ_ONNXRUNTIME_DIR="${{ env.BLITZ_ONNXRUNTIME_DIR }}"
+
+      - name: Build
+        run: cmake --build --preset windows-cuda -j
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $prefix = "dist/Blitz"
+          cmake --install build/windows-cuda --prefix $prefix
+          Get-ChildItem $prefix -Filter "*.dll" -File | Copy-Item -Destination "$prefix/engine" -Force
+          Copy-Item README.md, LICENSE, THIRD_PARTY_NOTICES.md $prefix
+          Copy-Item docs/MODELS.md "$prefix/MODELS.md"
+          $zip = "Blitz-$tag-windows-x64.zip"
+          Compress-Archive -Path "$prefix/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Out-File -FilePath "$zip.sha256" -Encoding ascii
+          "TAG=$tag" >> $env:GITHUB_ENV
+          "ZIP=$zip" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          generate_release_notes: true
+          files: |
+            ${{ env.ZIP }}
+            ${{ env.ZIP }}.sha256

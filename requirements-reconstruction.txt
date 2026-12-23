@@ -1,0 +1,24 @@
+# Python dependencies for Blitz reconstruction, masking, and model downloads.
+# Training and rendering on prepared datasets do NOT require Python.
+#
+# Install a CUDA-enabled PyTorch wheel first from https://pytorch.org, e.g.:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+#
+# Then install these packages:
+#   pip install -r requirements-reconstruction.txt
+
+numpy
+scipy
+opencv-python>=4.8
+pillow
+pycolmap>=3.12
+huggingface_hub
+transformers
+safetensors
+numba
+
+# Optional matchers & acceleration (install as needed):
+#   uniflowmatch   - default dense matcher (https://github.com/UniFlowMatch/UFM)
+#   romav2         - alternative dense matcher (https://github.com/Parskatt/RoMaV2)
+#   tensorrt       - local GPU TensorRT engine cache for faster UFM/LoMa
+#   mediapipe      - fast CPU SelfieSegmentation background removal backend
