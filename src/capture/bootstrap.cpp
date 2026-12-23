@@ -398,14 +398,6 @@ void run_bootstrap(const fs::path& engine_dir,
             emit(45, "CUDA PyTorch already installed.");
         }
 
-        const auto req_file = find_companion_file(
-            engine_dir, L"requirements-reconstruction.txt", L"requirements-reconstruction.txt");
-        if (!req_file.empty()) {
-            emit(55, "Installing reconstruction packages...");
-            run_capture(uv_exe, {L"pip", L"install", L"--python", py_exe.wstring(),
-                                 L"-r", req_file.wstring()});
-        }
-
         if (opts.install_trt) {
             emit(68, "Installing TensorRT 10.x runtime...");
             run_capture(uv_exe, {L"pip", L"install", L"--python", py_exe.wstring(),

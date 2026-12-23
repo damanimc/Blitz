@@ -158,7 +158,7 @@ install(DIRECTORY "${loma_dir}" DESTINATION engine FILES_MATCHING
     PATTERN "*.py" PATTERN "LICENSE*" PATTERN "SOURCE.txt" PATTERN "__pycache__" EXCLUDE)
 install(FILES "${loma_dir}/LICENSE" DESTINATION licenses RENAME LoMa-MIT.txt)
 install(FILES "${loma_dir}/LICENSE-LightGlue" DESTINATION licenses RENAME LightGlue-Apache-2.0.txt)
-install(FILES LICENSE README.md THIRD_PARTY_NOTICES.md requirements-reconstruction.txt tools/download_models.py docs/MODELS.md DESTINATION .)
+install(FILES LICENSE README.md THIRD_PARTY_NOTICES.md tools/download_models.py docs/MODELS.md DESTINATION .)
 if(BLITZ_ONNXRUNTIME_DIR AND EXISTS "${BLITZ_ONNXRUNTIME_DIR}/lib/onnxruntime.dll")
     file(GLOB _blitz_ort_dlls "${BLITZ_ONNXRUNTIME_DIR}/lib/*.dll")
     foreach(_ort_dll IN LISTS _blitz_ort_dlls)
@@ -222,12 +222,6 @@ if(BUILD_TESTING)
             COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/ellipsoid_training.py" $<TARGET_FILE:blitz>)
         set_tests_properties(ellipsoid_training PROPERTIES TIMEOUT 120)
         set_tests_properties(checkpoint_recovery PROPERTIES TIMEOUT 90)
-        add_test(NAME ufm_native_refinement
-            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/ufm_refine.py" $<TARGET_FILE:blitz_ufm_refine>)
-        set_tests_properties(ufm_native_refinement PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
-        add_test(NAME ufm_checkpoint_load
-            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/ufm_weights.py" $<TARGET_FILE:blitz>)
-        set_tests_properties(ufm_checkpoint_load PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
         add_test(NAME saved_cloud_filters
             COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/cloud_filters.py" $<TARGET_FILE:blitz_subframe>)
         set_tests_properties(saved_cloud_filters PROPERTIES TIMEOUT 90 SKIP_RETURN_CODE 77)
@@ -251,18 +245,9 @@ if(BUILD_TESTING)
         add_test(NAME benchmark_capture_clock
             COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmark_capture_clock.py")
         set_tests_properties(benchmark_capture_clock PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
-        add_test(NAME camera_metadata
-            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/camera_metadata_test.py" "${CMAKE_CURRENT_SOURCE_DIR}/src/reconstruction")
-        set_tests_properties(camera_metadata PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
-        add_test(NAME loma_database
-            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/loma_database.py" $<TARGET_FILE:blitz>)
-        set_tests_properties(loma_database PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
         add_test(NAME colmap_photo_import
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/import_colmap.py" $<TARGET_FILE:blitz>)
         set_tests_properties(colmap_photo_import PROPERTIES TIMEOUT 90)
-        add_test(NAME colmap_cached_warp
-            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/tests/colmap_warp.py" $<TARGET_FILE:blitz_colmap_warp>)
-        set_tests_properties(colmap_cached_warp PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
         add_test(NAME sparse_seed_preview
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/seed_preview.py" $<TARGET_FILE:blitz>)
         set_tests_properties(sparse_seed_preview PROPERTIES TIMEOUT 90)

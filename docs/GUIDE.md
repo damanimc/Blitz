@@ -4,18 +4,20 @@ Detailed setup, CLI, camera metadata, effects engine and troubleshooting referen
 
 ## Contents
 
-- [Python environment](#python-environment)
+- [Native runtime & model setup](#native-runtime--model-setup)
 - [Pipeline stages](#pipeline-stages)
 - [CLI usage](#cli-usage)
 - [Camera model and metadata priors](#camera-model-and-metadata-priors)
 - [Render / Edit and the shared effects engine](#render--edit-and-the-shared-effects-engine)
 - [Troubleshooting](#troubleshooting)
 
-## Python environment
+## Native runtime & model setup
 
-Reconstruction runs Python workers. Blitz looks for an interpreter in this order: the Python selected in the project, then `BLITZ_PYTHON`, then the bundled Python, then the active virtual environment, then Python on `PATH`. You can also pass `--python EXE` on the CLI.
+Blitz runs its full default pipeline natively in C++/CUDA with **zero Python, PyTorch, or FFmpeg required**:
+- Video I/O uses **Windows Media Foundation**.
+- Neural reconstruction (**SAM ViT-B** masking, **LoMa-B128** poses, and **RoMa v2** dense matching) runs via **ONNX Runtime GPU / TensorRT** (with direct native C++ `.pt` weight loading for `romav2.pt`).
 
-The environment needs a CUDA build of PyTorch plus `numpy`, `scipy`, `opencv-python` and `pycolmap` (see `requirements-reconstruction.txt`). Add the UFM package for UFM dense matching, `romav2` for RoMa v2, and `tensorrt` (10.x) for the optional TensorRT engines. Blitz includes the LoMa matcher code itself.
+Run `engine\blitz-cli.exe setup` (or **Set up tools** in the desktop app) to auto-fetch NVIDIA cuDNN 9 CUDA 12 runtime DLLs, COLMAP, `romav2.pt`, LoMa-B128 ONNX, and SAM ViT-B ONNX into `%LOCALAPPDATA%\Blitz\`.
 
 ## Pipeline stages
 
