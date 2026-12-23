@@ -187,16 +187,15 @@ def main() -> int:
         "densification must pass target to modify_population",
     )
 
-    # 6. Automatic UFM TensorRT cache discovery check
-    sys.path.insert(0, str(ROOT / "src" / "reconstruction"))
-    import types
-    for _mod in ("cv2", "numpy"):
-        if _mod not in sys.modules:
-            try:
-                __import__(_mod)
-            except ImportError:
-                sys.modules[_mod] = types.ModuleType(_mod)
-    import dense as dense_mod
+    # 6. Automatic UFM TensorRT cache discovery check (pure stdlib AST load, no cv2/numpy needed)
+    import ast
+    _tree = ast.parse(dense_src)
+    _fn_node = next(
+        n for n in _tree.body if isinstance(n, ast.FunctionDef) and n.name == "discover_ufm_trt_cache"
+    )
+    _ns = {"os": os, "Path": Path}
+    exec(compile(ast.Module(body=[_fn_node], type_ignores=[]), "dense.py", "exec"), _ns)
+    discover_ufm_trt_cache = _ns["discover_ufm_trt_cache"]
 
     with tempfile.TemporaryDirectory() as tmp:
         prev_appdata = os.environ.get("BLITZ_APPDATA")
@@ -207,10 +206,10 @@ def main() -> int:
             weights = Path(tmp) / "ufm-weights"
             cache = weights / "trt-cache"
             cache.mkdir(parents=True)
-            require(dense_mod.discover_ufm_trt_cache(weights) is None, "empty trt-cache must not trigger TRT when auto-build disabled")
+            require(discover_ufm_trt_cache(weights) is None, "empty trt-cache must not trigger TRT when auto-build disabled")
             (cache / "ufm_560.engine").write_bytes(b"")
             require(
-                dense_mod.discover_ufm_trt_cache(weights) == cache,
+                discover_ufm_trt_cache(weights) == cache,
                 "discover_ufm_trt_cache must auto-discover sibling trt-cache with .engine files",
             )
         finally:
